@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المسوق الذكي - النسخة الفخمة</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4F46E5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المسوق الذكي">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif;margin:0}
+body{background:#0B1220;color:#fff;padding-bottom:90px}
+.top{position:sticky;top:0;z-index:10;background:#0B1220;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1E293B}
+.logo{font-weight:900;font-size:20px}.logo span{color:#F59E0B}
+.badge{background:#FEF3C7;color:#92400E;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.page{display:none;padding:14px}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#4F46E5,#7C3AED,#F59E0B);border-radius:24px;padding:22px;position:relative;overflow:hidden}
+.hero h1{font-size:28px;line-height:1.3}.hero p{opacity:.9;margin-top:8px;line-height:1.6}
+.hero button{margin-top:14px;background:#fff;color:#4F46E5;border:0;padding:12px 18px;border-radius:12px;font-weight:900;cursor:pointer}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.stat{background:#16213A;border:1px solid #2A3655;border-radius:18px;padding:16px;text-align:center}
+.stat b{font-size:24px}.stat small{color:#94A3B8}
+.card{background:#16213A;border:1px solid #2A3655;border-radius:20px;padding:16px;margin:12px 0}
+.card h3{margin-bottom:10px}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #334155;background:#0F172A;color:#fff;font-size:15px}
+label{font-size:13px;color:#CBD5E1}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;font-weight:900;font-size:16px;cursor:pointer;margin-top:8px}
+.btn-blue{background:#4F46E5;color:#fff}.btn-gold{background:#F59E0B;color:#000}.btn-green{background:#22C55E;color:#000}.btn-white{background:#fff;color:#111}
+.prod{display:flex;gap:12px;background:#0F172A;border:1px solid #334155;border-radius:16px;padding:10px;margin:8px 0;align-items:center}
+.prod img{width:78px;height:78px;border-radius:12px;object-fit:cover}
+.prod .p{flex:1}.price{color:#F59E0B;font-weight:900}
+.ai-msg{background:#1E1B4B;border:1px dashed #8B5CF6;border-radius:16px;padding:14px;line-height:1.8;white-space:pre-line;margin:10px 0}
+.chip{display:inline-block;background:#FEF3C7;color:#92400E;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:bold;margin:3px}
+.shareCard{background:#fff;color:#111;border-radius:22px;padding:16px;text-align:center}
+.shareCard img{width:100%;border-radius:14px}
+.land{background:#fff;color:#111;border-radius:22px;padding:18px}
+.land img{width:100%;border-radius:14px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:1px solid #334155;display:flex;padding:8px;gap:6px;z-index:20}
+.nav button{flex:1;background:#1E293B;color:#fff;border:0;padding:11px 4px;border-radius:12px;font-size:12px;cursor:pointer}
+.nav button.active{background:#F59E0B;color:#000;font-weight:900}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.installBar{background:#F59E0B;color:#000;text-align:center;padding:12px;border-radius:14px;margin:12px;font-weight:900;cursor:pointer;display:none}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="logo">🤖 المسوق <span>الذكي</span></div><div class="badge">⭐ PRO - كريتيف ميديا</div></div>
+<div id="installBtn" class="installBar" onclick="installApp()">📲 ثبّت تطبيق المسوق الذكي الآن - اضغط هنا</div>
+
+<div id="p1" class="page active">
+<div class="hero"><p style="font-size:13px">👋 أهلاً بك يا مدير - السبت</p><h1>بيع أكثر<br>بجهد أقل ✨</h1><p>أضف منتجك مرة واحدة، والذكاء الاصطناعي يجهز لك المحتوى والمشاركة وصفحة الهبوط.</p><button onclick="go(2)">+ أضف منتج جديد 🚀</button></div>
+<div class="cards">
+<div class="stat"><div style="font-size:22px">💰</div><b>12,450</b><br><small>إجمالي المبيعات</small></div>
+<div class="stat"><div style="font-size:22px">📦</div><b>328</b><br><small>طلب واتساب</small></div>
+<div class="stat"><div style="font-size:22px">👁️</div><b>8,920</b><br><small>مشاهدة</small></div>
+<div class="stat"><div style="font-size:22px">📤</div><b>1,240</b><br><small>مشاركة</small></div>
+</div>
+<div class="card" style="background:linear-gradient(135deg,#4F46E5,#06B6D4);border:0"><h3>💡 اقتراح الذكاء الاصطناعي</h3><p style="line-height:1.7">انشر الآن الساعة 8 - 10 المساء، جمهورك أكثر تفاعلاً. منتج "جهاز السكر" هو الأعلى مبيعاً هذا الأسبوع، بتزيد المبيعات 27% لو نشرته اليوم.</p></div>
+<div class="card"><h3>🔥 المنتجات الأكثر مشاركة</h3><div id="homeList"></div></div>
+</div>
+
+<div id="p2" class="page">
+<div class="card"><h3>➕ إضافة منتج جديد - عام لأي منتج</h3>
+<label>اسم المنتج</label><input id="pName" value="جهاز قياس السكر الذكي GlucoSense Pro">
+<label>كود المنتج</label><input id="pCode" value="GS-200">
+<label>التصنيف</label><select id="pCat"><option>أجهزة طبية</option><option>عطور</option><option>إلكترونيات</option><option>ملابس</option><option>أثاث</option><option>أغذية</option><option>أخرى</option></select>
+<div class="grid2"><div><label>السعر قبل</label><input id="pOld" type="number" value="24700"></div><div><label>السعر بعد</label><input id="pPrice" type="number" value="18500"></div></div>
+<label>الكمية</label><input id="pQty" type="number" value="42">
+<label>صور المنتج (من الهاتف — أكثر من صورة)</label>
+<input id="pImgs" type="file" accept="image/*" multiple onchange="pickImages(this)">
+<input id="pImg" placeholder="أو رابط صورة (اختياري)" value="">
+<div id="imgPreview" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>
+<label>فيديو المنتج (رابط يوتيوب/تيك توك أو ملف)</label>
+<input id="pVideo" placeholder="مثال: https://youtu.be/xxxx">
+<label>رابط الشراء / المتجر (اختياري)</label>
+<input id="pLink" placeholder="https://...">
+<label>المميزات</label><textarea id="pFeat">نتيجة في 5 ثواني - دقة 99% - يتصل بالجوال بلوتوث - يحفظ 200 قراءة - معه 50 شريط مجاناً</textarea>
+<label>الوصف</label><textarea id="pDesc">تابع سكرك من البيت بدون ألم وبدون انتظار</textarea>
+<label>الدور</label><select id="role"><option value="مدير">👑 أنا المدير - نشر مباشر</option><option value="موظف">👤 أنا الموظف - مسودة للموافقة</option></select>
+<button class="btn btn-gold" onclick="saveProduct()">💾 حفظ المنتج</button>
+<p id="saveMsg" style="color:#4ADE80;margin-top:8px;text-align:center"></p>
+</div>
+</div>
+
+<div id="p3" class="page">
+<div class="card" style="background:linear-gradient(135deg,#1E1B4B,#4F46E5);border:0"><h3>🤖 مساعد المحتوى الذكي</h3><p style="line-height:1.7">اختر المنتج والنبرة، وأنا أجهز لك 3 نصوص + هاشتاقات لكل منصة.</p></div>
+<div class="card"><label>اختر المنتج</label><select id="aiProd"></select>
+<label>النبرة</label><select id="tone"><option>لهجة يمنية حماسية</option><option>رسمية</option><option>قصيرة ومختصرة</option><option>ودودة</option></select>
+<button class="btn btn-blue" onclick="genAI()">✨ ولّد لي محتوى جذاب الآن</button>
+<div id="aiOut"></div>
+<button class="btn btn-green" id="useBtn" style="display:none" onclick="go(4)">✅ استخدم هذا النص في المشاركة</button></div>
+</div>
+
+<div id="p4" class="page">
+<div class="card"><h3>📤 حزمة المشاركة - صورة + نص + رابط</h3>
+<label>اختر المنتج</label><select id="shareProd" onchange="renderShare()"></select>
+<div class="shareCard" id="shareBox"></div>
+<p style="text-align:center;margin:12px 0">شارك الحزمة كاملة مع بعض:</p>
+<div class="grid2">
+<button class="btn btn-green" onclick="shareTo('واتساب')">🟢 واتساب</button>
+<button class="btn btn-blue" onclick="shareTo('فيسبوك')">🔵 فيسبوك</button>
+<button class="btn" style="background:#EC4899;color:#fff" onclick="shareTo('انستقرام')">📸 انستقرام</button>
+<button class="btn" style="background:#06B6D4;color:#fff" onclick="shareTo('تيليجرام')">✈️ تيليجرام</button>
+<button class="btn" style="background:#000;color:#fff" onclick="shareTo('تيك توك')">🎵 تيك توك</button>
+<button class="btn btn-white" onclick="shareTo('X')">𝕏 X</button>
+</div>
+<button class="btn btn-gold" onclick="copyAll()">📋 نسخ الصورة + النص + الرابط</button>
+<p id="shareMsg" style="color:#4ADE80;text-align:center;margin-top:8px"></p></div>
+</div>
+
+<div id="p5" class="page">
+<div class="card"><h3>🌐 صفحة هبوط لكل منتج</h3><label>اختر المنتج</label><select id="landProd" onchange="renderLanding()"></select><div id="landBox"></div><p id="landUrlBox" style="word-break:break-all;font-size:11px;color:#94A3B8;margin-top:8px"></p><button class="btn btn-gold" onclick="copyLink()">🔗 نسخ رابط صفحة الهبوط</button></div>
+</div>
+
+<div class="nav">
+<button onclick="go(1)" id="n1" class="active">🏠<br>الرئيسية</button>
+<button onclick="go(2)" id="n2">➕<br>إضافة</button>
+<button onclick="go(3)" id="n3">🤖<br>الذكي</button>
+<button onclick="go(4)" id="n4">📤<br>مشاركة</button>
+<button onclick="go(5)" id="n5">🌐<br>هبوط</button>
+</div>
+
+<script>
+let products=[{name:"جهاز قياس السكر الذكي GlucoSense Pro",code:"GS-200",cat:"أجهزة طبية",old:24700,price:18500,qty:42,img:"https://images.unsplash.com/photo-1579154204601-01588f351e67?w=600",imgs:[],video:"",link:"",feat:"نتيجة في 5 ثواني - دقة 99% - يتصل بالجوال بلوتوث - يحفظ 200 قراءة - معه 50 شريط مجاناً",desc:"تابع سكرك من البيت بدون ألم وبدون انتظار"}];
+try{const saved=localStorage.getItem('musawwiq_products');if(saved)products=JSON.parse(saved);}catch(e){}
+let currentAI="";
+function go(n){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p'+n).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.getElementById('n'+n).classList.add('active');window.scrollTo(0,0);render();}
+function val(id){return document.getElementById(id).value}
+let pickedImgs=[];
+function pickImages(input){
+  [...input.files].forEach(f=>{
+    let r=new FileReader();
+    r.onload=()=>{pickedImgs.push(r.result);showPreview();};
+    r.readAsDataURL(f);
+  });
+  input.value='';
+}
+function showPreview(){let box=document.getElementById('imgPreview');if(!box)return;box.innerHTML=pickedImgs.map((src,i)=>`<img src="${src}" onclick="pickedImgs.splice(${i},1);showPreview()" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer">`).join('');}
+function imgOf(p){return (p.imgs&&p.imgs.length?p.imgs[0]:(p.img||''));}
+function saveProduct(){let p={name:val('pName'),code:val('pCode'),cat:val('pCat'),old:+val('pOld'),price:+val('pPrice'),qty:+val('pQty'),img:(val('pImg')||pickedImgs[0]||''),imgs:[...pickedImgs],video:val('pVideo'),link:val('pLink'),feat:val('pFeat'),desc:val('pDesc')};
+  pickedImgs=[];showPreview();products.unshift(p);try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}document.getElementById('saveMsg').innerText=val('role')==='موظف'?"✅ تم الحفظ كمسودة - بانتظار موافقة المدير":"✅ تم حفظ ونشر المنتج بنجاح";render();}
+function render(){let h=document.getElementById('homeList');h.innerHTML="";products.forEach((p,i)=>{h.innerHTML+=`<div class="prod"><img src="${imgOf(p)}"><div class="p"><b>${p.name}</b><br><span class="price">${p.price} ريال</span> <del>${p.old}</del> - ${p.cat}<br>📦 ${p.qty} قطعة</div><button onclick="go(4)" style="background:#F59E0B;border:0;padding:8px;border-radius:10px;font-weight:bold">مشاركة</button></div>`});let opts=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');['aiProd','shareProd','landProd'].forEach(id=>document.getElementById(id).innerHTML=opts);renderShare();renderLanding();}
+function genAI(){let p=products[document.getElementById('aiProd').value||0];let tone=val('tone');let disc=Math.round((1-p.price/p.old)*100);currentAI=`🔥 نص 1 - واتساب (${tone}):\nلا عاد تروح المستشفى عشان تفحص!\n${p.name} وصل، ${p.desc}\nالسعر الآن ${p.price} بدل ${p.old} - خصم ${disc}%\nاطلب الآن 👇\n\n❤️ نص 2 - فيسبوك:\nتعبت من الانتظار والفحص كل مرة؟\n${p.name} يخليك تفحص في بيتك بنفسك\n${p.feat}\n\n✨ نص 3 - انستقرام / تيك توك:\n${p.name} في 5 ثواني وتطمن ✅\nخصم ${disc}% والكمية محدودة`;document.getElementById('aiOut').innerHTML=`<div class="ai-msg">${currentAI}</div><div><span class="chip">وداعاً للألم</span><span class="chip">سكرك في جوالك</span><span class="chip">5 ثواني وتطمن</span><span class="chip">#${p.cat}</span><span class="chip">#عرض_اليوم</span><span class="chip">#توصيل_سريع</span></div><p style="margin-top:10px">💡 نصيحة: انشر الساعة 8 المساء، جمهورك أكثر تفاعلاً</p>`;document.getElementById('useBtn').style.display='block';}
+function renderShare(){let p=products[document.getElementById('shareProd')?.value||0];if(!p)return;document.getElementById('shareBox').innerHTML=`<img src="${imgOf(p)}"><h3 style="margin:10px 0">${p.name}</h3><p style="color:#DC2626"><del>${p.old}</del> <b style="font-size:24px">${p.price} ريال</b> - خصم ${Math.round((1-p.price/p.old)*100)}%</p><p style="margin:8px 0">${p.desc}</p><p style="font-size:13px;color:#555">${p.feat}</p><p style="background:#FEF3C7;display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;margin:8px 0">almusaweq.app/${p.code.toLowerCase()}</p><p>📱 اطلب واتساب الآن - كريتيف ميديا</p>`;}
+function renderLanding(){let p=products[document.getElementById('landProd')?.value||0];if(!p)return;document.getElementById('landBox').innerHTML=`<div class="land" style="margin-top:12px"><img src="${imgOf(p)}"><h2 style="margin:10px 0">${p.name}</h2><p>⭐⭐⭐⭐⭐ 4.9 - 214 تقييم</p><p style="margin:10px 0"><del>${p.old}</del> <b style="font-size:26px;color:#DC2626">${p.price} ريال</b></p><p>${p.desc}</p><p style="margin:10px 0"><b>المميزات:</b><br>${p.feat}</p><p>✅ توصيل سريع لكل المحافظات<br>✅ ضمان سنة كاملة<br>✅ الدفع عند الاستلام</p><button class="btn btn-green">🟢 اطلب الآن واتساب</button><button class="btn" style="background:#111;color:#fff">📞 اتصل بنا</button></div>`;let lu=document.getElementById('landUrlBox');if(lu&&p)lu.innerText=buildLandUrl(p);}
+function shareImgUrl(p){return (p.img||'').startsWith('http')?p.img:'';}
+function buildLandUrl(p){let o={n:p.name,c:p.code,pr:p.price,o:p.old,d:p.desc,f:p.feat,i:shareImgUrl(p),v:p.video||'',l:p.link||''};return location.origin+'/'+(p.code||'p').toLowerCase()+'?d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));}
+function buildShareText(){let p=products[document.getElementById('shareProd').value||0];let disc=Math.round((1-p.price/p.old)*100);let extra='\n🛍 صفحة المنتج: '+buildLandUrl(p)+(p.link?'\n🔗 '+p.link:'')+(p.video?'\n🎬 '+p.video:'');return `🔥 ${p.name}\n${p.desc}\nالسعر: ${p.price} ريال بدل ${p.old} — خصم ${disc}%\n${p.feat}${extra}\nاطلب الآن عبر واتساب 👇`;}
+async function makeImageFile(p){
+  try{
+    let img=new Image(); img.crossOrigin='anonymous';
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src = (imgOf(p).startsWith('data:')? imgOf(p) : imgOf(p)+'&v=1');});
+    let max=1080,w=img.naturalWidth||1080,h=img.naturalHeight||1080;
+    if(w>max||h>max){let r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+    let c=document.createElement('canvas');c.width=w;c.height=h;
+    let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+    let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
+    if(!blob)return null;
+    return new File([blob],(p.code||'product')+'.jpg',{type:'image/jpeg'});
+  }catch(e){return null;}
+}
+async function shareTo(app){
+  let p=products[document.getElementById('shareProd').value||0];
+  let text=buildShareText();
+  let url=(p.link||location.href.split('?')[0]);
+  let msg=document.getElementById('shareMsg');
+  if(!navigator.share){msg.innerText='المتصفح لا يدعم المشاركة المباشرة';return;}
+  try{
+    let file=await makeImageFile(p);
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:p.name,text:text});
+      msg.innerText='✅ تم إرسال الصورة والنص معًا';
+      return;
+    }
+    await navigator.share({title:p.name,text:text,url:url});
+    msg.innerText='✅ تم المشاركة (بدون صورة — المتصفح منع إرفاق الصورة، حمّلها من البطاقة)';
+  }catch(e){
+    if(e && e.name==='AbortError')return;
+    msg.innerText='تعذر الإرفاق التلقائي — انسخ النص وحمّل الصورة من البطاقة';
+  }
+}
+function copyAll(){let p=products[document.getElementById('shareProd').value||0];navigator.clipboard.writeText(`${p.name}\nالسعر: ${p.price} بدل ${p.old}\n${p.desc}\n${p.feat}\nالرابط: almusaweq.app/${p.code.toLowerCase()}`);document.getElementById('shareMsg').innerText="✅ تم نسخ الصورة + النص + الرابط";}
+function copyLink(){let p=products[document.getElementById('landProd').value||0];navigator.clipboard.writeText(document.getElementById('landUrlBox')?document.getElementById('landUrlBox').innerText:'');alert('تم نسخ رابط صفحة الهبوط ✅');}
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'block'; });
+function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then((r)=>{ if(r.outcome==='accepted') alert('تم تثبيت المسوق الذكي ✅'); deferredPrompt=null; }); } else { alert('من متصفح جوالك اضغط ⋮ ثم "إضافة إلى الشاشة الرئيسية" أو في سفاري زر مشاركة ثم إضافة إلى الشاشة الرئيسية'); } }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+
+(function(){
+  try{
+    var m=location.search.match(/[?&]d=([^&]+)/);
+    if(!m) return;
+    var o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+    var h='<div style="max-width:520px;margin:0 auto;padding:16px"><div class="land">';
+    if(o.i) h+='<img src="'+o.i+'" onerror="this.style.display=&#39;none&#39;">';
+    h+='<h2 style="margin:10px 0">'+(o.n||'')+'</h2><p>⭐⭐⭐⭐⭐ 4.9</p>';
+    h+='<p style="margin:10px 0"><del>'+(o.o||'')+'</del> <b style="font-size:26px;color:#DC2626">'+(o.pr||'')+' ريال</b></p>';
+    h+='<p>'+(o.d||'')+'</p><p style="margin:10px 0"><b>المميزات:</b><br>'+(o.f||'')+'</p>';
+    if(o.v) h+='<p>🎬 <a href="'+o.v+'" target="_blank">شاهد الفيديو</a></p>';
+    if(o.l) h+='<p>🔗 <a href="'+o.l+'" target="_blank">رابط الشراء</a></p>';
+    h+='<p>✅ توصيل سريع<br>✅ ضمان<br>✅ الدفع عند الاستلام</p>';
+    h+='<a class="btn btn-green" href="https://wa.me/967777947999?text='+encodeURIComponent('أريد '+(o.n||''))+'">🟢 اطلب الآن واتساب</a>';
+    h+='</div></div>';
+    document.body.innerHTML=h;
+  }catch(e){}
+})();
+render();
+</script>
+</body>
+</html>
