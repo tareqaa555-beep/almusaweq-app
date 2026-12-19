@@ -149,18 +149,24 @@ function renderLanding(){let p=products[document.getElementById('landProd')?.val
 function shareImgUrl(p){return (p.img||'').startsWith('http')?p.img:'';}
 function buildLandUrl(p){let o={n:p.name,c:p.code,pr:p.price,o:p.old,d:p.desc,f:p.feat,i:shareImgUrl(p),v:p.video||'',l:p.link||''};return location.origin+location.pathname.replace(/index\.html$/,'')+'?d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));}
 function buildShareText(){let p=products[document.getElementById('shareProd').value||0];let disc=Math.round((1-p.price/p.old)*100);let extra='\n🛍 صفحة المنتج: '+buildLandUrl(p)+(p.link?'\n🔗 '+p.link:'')+(p.video?'\n🎬 '+p.video:'');return `🔥 ${p.name}\n${p.desc}\nالسعر: ${p.price} ريال بدل ${p.old} — خصم ${disc}%\n${p.feat}${extra}\nاطلب الآن عبر واتساب 👇`;}
-async function makeImageFile(p){
+async function makeImageFiles(p){
   try{
-    let img=new Image(); img.crossOrigin='anonymous';
-    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src = (imgOf(p).startsWith('data:')? imgOf(p) : imgOf(p)+'&v=1');});
-    let max=1080,w=img.naturalWidth||1080,h=img.naturalHeight||1080;
-    if(w>max||h>max){let r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
-    let c=document.createElement('canvas');c.width=w;c.height=h;
-    let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-    let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));
-    if(!blob)return null;
-    return new File([blob],(p.code||'product')+'.jpg',{type:'image/jpeg'});
-  }catch(e){return null;}
+    let srcs=(p.imgs&&p.imgs.length)?p.imgs.slice(0,10):(imgOf(p)?[imgOf(p)]:[]);
+    let files=[];
+    for(let i=0;i<srcs.length;i++){
+      try{
+        let img=new Image(); img.crossOrigin='anonymous';
+        await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=srcs[i].startsWith('data:')?srcs[i]:(srcs[i]+(srcs[i].includes('?')?'&':'?')+'v=1');});
+        let max=1080,w=img.naturalWidth||1080,h=img.naturalHeight||1080;
+        if(w>max||h>max){let r=Math.min(max/w,max/h);w=Math.round(w*r);h=Math.round(h*r);}
+        let c=document.createElement('canvas');c.width=w;c.height=h;
+        let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));
+        if(blob)files.push(new File([blob],((p.code||'product')+'-'+(i+1))+'.jpg',{type:'image/jpeg'}));
+      }catch(e){}
+    }
+    return files;
+  }catch(e){return [];}
 }
 async function shareTo(app){
   let p=products[document.getElementById('shareProd').value||0];
@@ -169,10 +175,10 @@ async function shareTo(app){
   let msg=document.getElementById('shareMsg');
   if(!navigator.share){msg.innerText='المتصفح لا يدعم المشاركة المباشرة';return;}
   try{
-    let file=await makeImageFile(p);
-    if(file && navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:p.name,text:text});
-      msg.innerText='✅ تم إرسال الصورة والنص معًا';
+    let files=await makeImageFiles(p);
+    if(files.length && navigator.canShare && navigator.canShare({files:files})){
+      await navigator.share({files:files,title:p.name,text:text});
+      msg.innerText='✅ تم إرسال الصور والنص معًا';
       return;
     }
     await navigator.share({title:p.name,text:text,url:url});
