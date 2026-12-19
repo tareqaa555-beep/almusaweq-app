@@ -140,15 +140,50 @@ function pickImages(input){
 }
 function showPreview(){let box=document.getElementById('imgPreview');if(!box)return;box.innerHTML=pickedImgs.map((src,i)=>`<img src="${src}" onclick="pickedImgs.splice(${i},1);showPreview()" style="width:64px;height:64px;object-fit:cover;border-radius:10px;cursor:pointer">`).join('');}
 function imgOf(p){return (p.imgs&&p.imgs.length?p.imgs[0]:(p.img||''));}
+let editIndex=-1;
+function delProduct(i){
+  if(!confirm('تحذف المنتج: '+products[i].name+' ؟'))return;
+  products.splice(i,1);
+  try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}
+  render();
+}
+function editProduct(i){
+  const p=products[i];editIndex=i;
+  document.getElementById('pName').value=p.name||'';
+  document.getElementById('pCode').value=p.code||'';
+  document.getElementById('pCat').value=p.cat||'أخرى';
+  document.getElementById('pOld').value=p.old||'';
+  document.getElementById('pPrice').value=p.price||'';
+  document.getElementById('pQty').value=p.qty||0;
+  document.getElementById('pImg').value=(p.img||'').startsWith('data:')?'':(p.img||'');
+  document.getElementById('pVideo').value=p.video||'';
+  document.getElementById('pLink').value=p.link||'';
+  document.getElementById('pFeat').value=p.feat||'';
+  document.getElementById('pDesc').value=p.desc||'';
+  pickedImgs=[...(p.imgs||[])];showPreview();
+  document.getElementById('saveMsg').innerText='✏️ تعديل المنتج: '+p.name;
+  go(2);
+}
 function saveProduct(){let p={name:val('pName'),code:val('pCode'),cat:val('pCat'),old:+val('pOld'),price:+val('pPrice'),qty:+val('pQty'),img:(val('pImg')||pickedImgs[0]||''),imgs:[...pickedImgs],video:val('pVideo'),link:val('pLink'),feat:val('pFeat'),desc:val('pDesc')};
-  pickedImgs=[];showPreview();products.unshift(p);try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}document.getElementById('saveMsg').innerText=val('role')==='موظف'?"✅ تم الحفظ كمسودة - بانتظار موافقة المدير":"✅ تم حفظ ونشر المنتج بنجاح";render();}
-function render(){let h=document.getElementById('homeList');h.innerHTML="";products.forEach((p,i)=>{h.innerHTML+=`<div class="prod"><img src="${imgOf(p)}"><div class="p"><b>${p.name}</b><br><span class="price">${p.price} ريال</span> <del>${p.old}</del> - ${p.cat}<br>📦 ${p.qty} قطعة</div><button onclick="go(4)" style="background:#F59E0B;border:0;padding:8px;border-radius:10px;font-weight:bold">مشاركة</button></div>`});let opts=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');['aiProd','shareProd','landProd'].forEach(id=>document.getElementById(id).innerHTML=opts);renderShare();renderLanding();}
+  pickedImgs=[];showPreview();
+  if(editIndex>=0){p.short=null;p.imgs=p.imgs||[];products[editIndex]=p;editIndex=-1;document.getElementById('saveMsg').innerText='✅ تم تحديث المنتج بنجاح';render();return;}
+  products.unshift(p);try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}document.getElementById('saveMsg').innerText=val('role')==='موظف'?"✅ تم الحفظ كمسودة - بانتظار موافقة المدير":"✅ تم حفظ ونشر المنتج بنجاح";render();}
+function render(){let h=document.getElementById('homeList');h.innerHTML="";products.forEach((p,i)=>{h.innerHTML+=`<div class="prod"><img src="${imgOf(p)}"><div class="p"><b>${p.name}</b><br><span class="price">${p.price} ريال</span> <del>${p.old}</del> - ${p.cat}<br>📦 ${p.qty} قطعة</div><button onclick="go(4)" style="background:#F59E0B;border:0;padding:8px;border-radius:10px;font-weight:bold">مشاركة</button><button onclick="editProduct(${i})" style="background:#4F46E5;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">✏️</button><button onclick="delProduct(${i})" style="background:#EF4444;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">🗑️</button></div>`});let opts=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');['aiProd','shareProd','landProd'].forEach(id=>document.getElementById(id).innerHTML=opts);renderShare();renderLanding();}
 function genAI(){let p=products[document.getElementById('aiProd').value||0];let tone=val('tone');let disc=Math.round((1-p.price/p.old)*100);currentAI=`🔥 نص 1 - واتساب (${tone}):\nلا عاد تروح المستشفى عشان تفحص!\n${p.name} وصل، ${p.desc}\nالسعر الآن ${p.price} بدل ${p.old} - خصم ${disc}%\nاطلب الآن 👇\n\n❤️ نص 2 - فيسبوك:\nتعبت من الانتظار والفحص كل مرة؟\n${p.name} يخليك تفحص في بيتك بنفسك\n${p.feat}\n\n✨ نص 3 - انستقرام / تيك توك:\n${p.name} في 5 ثواني وتطمن ✅\nخصم ${disc}% والكمية محدودة`;document.getElementById('aiOut').innerHTML=`<div class="ai-msg">${currentAI}</div><div><span class="chip">وداعاً للألم</span><span class="chip">سكرك في جوالك</span><span class="chip">5 ثواني وتطمن</span><span class="chip">#${p.cat}</span><span class="chip">#عرض_اليوم</span><span class="chip">#توصيل_سريع</span></div><p style="margin-top:10px">💡 نصيحة: انشر الساعة 8 المساء، جمهورك أكثر تفاعلاً</p>`;document.getElementById('useBtn').style.display='block';}
-function renderShare(){let p=products[document.getElementById('shareProd')?.value||0];if(!p)return;document.getElementById('shareBox').innerHTML=`<img src="${imgOf(p)}"><h3 style="margin:10px 0">${p.name}</h3><p style="color:#DC2626"><del>${p.old}</del> <b style="font-size:24px">${p.price} ريال</b> - خصم ${Math.round((1-p.price/p.old)*100)}%</p><p style="margin:8px 0">${p.desc}</p><p style="font-size:13px;color:#555">${p.feat}</p><p style="background:#FEF3C7;display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;margin:8px 0">almusaweq.app/${p.code.toLowerCase()}</p><p>📱 اطلب واتساب الآن - كريتيف ميديا</p>`;}
-function renderLanding(){let p=products[document.getElementById('landProd')?.value||0];if(!p)return;document.getElementById('landBox').innerHTML=`<div class="land" style="margin-top:12px"><img src="${imgOf(p)}"><h2 style="margin:10px 0">${p.name}</h2><p>⭐⭐⭐⭐⭐ 4.9 - 214 تقييم</p><p style="margin:10px 0"><del>${p.old}</del> <b style="font-size:26px;color:#DC2626">${p.price} ريال</b></p><p>${p.desc}</p><p style="margin:10px 0"><b>المميزات:</b><br>${p.feat}</p><p>✅ توصيل سريع لكل المحافظات<br>✅ ضمان سنة كاملة<br>✅ الدفع عند الاستلام</p><button class="btn btn-green">🟢 اطلب الآن واتساب</button><button class="btn" style="background:#111;color:#fff">📞 اتصل بنا</button></div>`;let lu=document.getElementById('landUrlBox');if(lu&&p)lu.innerText=buildLandUrl(p);}
+function renderShare(){let p=products[document.getElementById('shareProd')?.value||0];if(!p)return;if(!p.short){shortLand(p).then(()=>{if(document.getElementById('shareProd').value==String(products.indexOf(p)))renderShare();});}document.getElementById('shareBox').innerHTML=`<img src="${imgOf(p)}"><h3 style="margin:10px 0">${p.name}</h3><p style="color:#DC2626"><del>${p.old}</del> <b style="font-size:24px">${p.price} ريال</b> - خصم ${Math.round((1-p.price/p.old)*100)}%</p><p style="margin:8px 0">${p.desc}</p><p style="font-size:13px;color:#555">${p.feat}</p><p style="background:#FEF3C7;display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;margin:8px 0">almusaweq.app/${p.code.toLowerCase()}</p><p>📱 اطلب واتساب الآن - كريتيف ميديا</p>`;}
+function renderLanding(){let p=products[document.getElementById('landProd')?.value||0];if(!p)return;document.getElementById('landBox').innerHTML=`<div class="land" style="margin-top:12px"><img src="${imgOf(p)}"><h2 style="margin:10px 0">${p.name}</h2><p>⭐⭐⭐⭐⭐ 4.9 - 214 تقييم</p><p style="margin:10px 0"><del>${p.old}</del> <b style="font-size:26px;color:#DC2626">${p.price} ريال</b></p><p>${p.desc}</p><p style="margin:10px 0"><b>المميزات:</b><br>${p.feat}</p><p>✅ توصيل سريع لكل المحافظات<br>✅ ضمان سنة كاملة<br>✅ الدفع عند الاستلام</p><button class="btn btn-green">🟢 اطلب الآن واتساب</button><button class="btn" style="background:#111;color:#fff">📞 اتصل بنا</button></div>`;let lu=document.getElementById('landUrlBox');if(lu&&p){lu.innerText=landLink(p);shortLand(p).then(u=>{lu.innerText=u;renderLanding();});}}
 function shareImgUrl(p){return (p.img||'').startsWith('http')?p.img:'';}
 function buildLandUrl(p){let o={n:p.name,c:p.code,pr:p.price,o:p.old,d:p.desc,f:p.feat,i:shareImgUrl(p),v:p.video||'',l:p.link||''};return location.origin+location.pathname.replace(/index\.html$/,'')+'?d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));}
-function buildShareText(){let p=products[document.getElementById('shareProd').value||0];let disc=Math.round((1-p.price/p.old)*100);let extra='\n🛍 صفحة المنتج: '+buildLandUrl(p)+(p.link?'\n🔗 '+p.link:'')+(p.video?'\n🎬 '+p.video:'');return `🔥 ${p.name}\n${p.desc}\nالسعر: ${p.price} ريال بدل ${p.old} — خصم ${disc}%\n${p.feat}${extra}\nاطلب الآن عبر واتساب 👇`;}
+function longLandUrl(p){let o={n:p.name,c:p.code,pr:p.price,o:p.old,d:p.desc,f:p.feat,i:shareImgUrl(p),v:p.video||'',l:p.link||''};return location.origin+location.pathname.replace(/index\.html$/,'')+'?d='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));}
+function landLink(p){return p.short||longLandUrl(p);}
+async function shortLand(p){
+  if(p.short)return p.short;
+  const long=longLandUrl(p);
+  try{let r=await fetch('https://is.gd/create.php?format=simple&url='+encodeURIComponent(long));let t=(await r.text()).trim();if(t.startsWith('http')){p.short=t;try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}return t;}}catch(e){}
+  try{let r=await fetch('https://tinyurl.com/api-create.php?url='+encodeURIComponent(long));let t=(await r.text()).trim();if(t.startsWith('http')){p.short=t;return t;}}catch(e){}
+  return long;
+}
+function buildShareText(){let p=products[document.getElementById('shareProd').value||0];let disc=Math.round((1-p.price/p.old)*100);let extra='\n🛍 صفحة المنتج: '+landLink(p)+(p.link?'\n🔗 '+p.link:'')+(p.video?'\n🎬 '+p.video:'');return `🔥 ${p.name}\n${p.desc}\nالسعر: ${p.price} ريال بدل ${p.old} — خصم ${disc}%\n${p.feat}${extra}\nاطلب الآن عبر واتساب 👇`;}
 async function makeImageFiles(p){
   try{
     let srcs=(p.imgs&&p.imgs.length)?p.imgs.slice(0,10):(imgOf(p)?[imgOf(p)]:[]);
@@ -189,7 +224,7 @@ async function shareTo(app){
   }
 }
 function copyAll(){let p=products[document.getElementById('shareProd').value||0];navigator.clipboard.writeText(`${p.name}\nالسعر: ${p.price} بدل ${p.old}\n${p.desc}\n${p.feat}\nالرابط: almusaweq.app/${p.code.toLowerCase()}`);document.getElementById('shareMsg').innerText="✅ تم نسخ الصورة + النص + الرابط";}
-function copyLink(){let p=products[document.getElementById('landProd').value||0];navigator.clipboard.writeText(document.getElementById('landUrlBox')?document.getElementById('landUrlBox').innerText:'');alert('تم نسخ رابط صفحة الهبوط ✅');}
+function copyLink(){let p=products[document.getElementById('landProd').value||0];shortLand(p).then(u=>{navigator.clipboard.writeText(u);alert('تم نسخ رابط صفحة الهبوط ✅\n'+u);renderLanding();});}
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; document.getElementById('installBtn').style.display = 'block'; });
 function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then((r)=>{ if(r.outcome==='accepted') alert('تم تثبيت المسوق الذكي ✅'); deferredPrompt=null; }); } else { alert('من متصفح جوالك اضغط ⋮ ثم "إضافة إلى الشاشة الرئيسية" أو في سفاري زر مشاركة ثم إضافة إلى الشاشة الرئيسية'); } }
