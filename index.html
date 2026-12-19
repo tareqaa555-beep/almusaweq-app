@@ -168,7 +168,48 @@ function saveProduct(){let p={name:val('pName'),code:val('pCode'),cat:val('pCat'
   pickedImgs=[];showPreview();
   if(editIndex>=0){p.short=null;p.imgs=p.imgs||[];products[editIndex]=p;editIndex=-1;document.getElementById('saveMsg').innerText='✅ تم تحديث المنتج بنجاح';render();return;}
   products.unshift(p);try{localStorage.setItem('musawwiq_products',JSON.stringify(products));}catch(e){}document.getElementById('saveMsg').innerText=val('role')==='موظف'?"✅ تم الحفظ كمسودة - بانتظار موافقة المدير":"✅ تم حفظ ونشر المنتج بنجاح";render();}
-function render(){let h=document.getElementById('homeList');h.innerHTML="";products.forEach((p,i)=>{h.innerHTML+=`<div class="prod"><img src="${imgOf(p)}"><div class="p"><b>${p.name}</b><br><span class="price">${p.price} ريال</span> <del>${p.old}</del> - ${p.cat}<br>📦 ${p.qty} قطعة</div><button onclick="go(4)" style="background:#F59E0B;border:0;padding:8px;border-radius:10px;font-weight:bold">مشاركة</button><button onclick="editProduct(${i})" style="background:#4F46E5;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">✏️</button><button onclick="delProduct(${i})" style="background:#EF4444;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">🗑️</button></div>`});let opts=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');['aiProd','shareProd','landProd'].forEach(id=>document.getElementById(id).innerHTML=opts);renderShare();renderLanding();}
+
+function drawStatusCanvas(p){
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;
+  const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0B1220');g.addColorStop(.5,'#1E1B4B');g.addColorStop(1,'#4F46E5');
+  x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.fillStyle='rgba(245,158,11,.18)';x.beginPath();x.arc(900,280,240,0,7);x.fill();
+  x.textAlign='center';x.fillStyle='#F59E0B';x.font='900 66px Arial';x.fillText('✦ المسوق الذكي ✦',540,250);
+  x.fillStyle='#fff';x.font='900 44px Arial';x.fillText('كريتيف ميديا',540,320);
+  x.fillStyle='#FACC15';x.font='900 66px Arial';x.fillText('🔥 عرض اليوم',540,470);
+  x.fillStyle='rgba(0,0,0,.5)';x.fillRect(70,560,940,700);
+  x.fillStyle='#fff';x.font='900 60px Arial';
+  const n=p.name;if(n.length>22){x.fillText(n.slice(0,22),540,700);x.fillText(n.slice(22,44),540,780)}else x.fillText(n,540,720);
+  x.fillStyle='#F59E0B';x.font='900 96px Arial';x.fillText(p.price+' ريال',540,980);
+  if(p.old){x.fillStyle='#CBD5E1';x.font='500 46px Arial';x.fillText('بدل '+p.old+' ريال',540,1050)}
+  x.fillStyle='#22C55E';x.fillRect(130,1140,820,120);
+  x.fillStyle='#fff';x.font='900 54px Arial';x.fillText('💬 اطلب الآن واتساب',540,1220);
+  x.fillStyle='#fff';x.font='900 84px Arial';x.fillText('773201030',540,1450);
+  x.font='500 36px Arial';x.fillText('صنعاء - اليمن | توصيل سريع',540,1540);
+  x.fillStyle='#FACC15';x.font='600 34px Arial';x.fillText('اضغط على الرابط في الحالة 👆',540,1760);
+  return c;
+}
+async function shareStatus(i){
+  const p=products[i];
+  try{
+    const c=drawStatusCanvas(p);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],'status.png',{type:'image/png'});
+    const text='✦ '+p.name+'\n'+p.price+' ريال'+(p.old?' بدل '+p.old:'')+'\nاطلب: 773201030';
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:p.name,text:text});
+      return;
+    }
+    if(navigator.share){ await navigator.share({title:p.name,text:text}); return; }
+    const a=document.createElement('a');a.download='status.png';a.href=c.toDataURL('image/png');a.click();
+    alert('تم تحميل صورة الحالة — افتح واتساب وانشرها حالة');
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    alert('تعذر فتح المشاركة — قل لي ونعالجها');
+  }
+}
+function render(){let h=document.getElementById('homeList');h.innerHTML="";products.forEach((p,i)=>{h.innerHTML+=`<div class="prod"><img src="${imgOf(p)}"><div class="p"><b>${p.name}</b><br><span class="price">${p.price} ريال</span> <del>${p.old}</del> - ${p.cat}<br>📦 ${p.qty} قطعة</div><button onclick="go(4)" style="background:#F59E0B;border:0;padding:8px;border-radius:10px;font-weight:bold">مشاركة</button><button onclick="shareStatus(${i})" style="background:#22C55E;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">📱 حالة</button><button onclick="editProduct(${i})" style="background:#4F46E5;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">✏️</button><button onclick="delProduct(${i})" style="background:#EF4444;color:#fff;border:0;padding:8px;border-radius:10px;margin-right:4px">🗑️</button></div>`});let opts=products.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');['aiProd','shareProd','landProd'].forEach(id=>document.getElementById(id).innerHTML=opts);renderShare();renderLanding();}
 function genAI(){let p=products[document.getElementById('aiProd').value||0];let tone=val('tone');let disc=Math.round((1-p.price/p.old)*100);currentAI=`🔥 نص 1 - واتساب (${tone}):\nلا عاد تروح المستشفى عشان تفحص!\n${p.name} وصل، ${p.desc}\nالسعر الآن ${p.price} بدل ${p.old} - خصم ${disc}%\nاطلب الآن 👇\n\n❤️ نص 2 - فيسبوك:\nتعبت من الانتظار والفحص كل مرة؟\n${p.name} يخليك تفحص في بيتك بنفسك\n${p.feat}\n\n✨ نص 3 - انستقرام / تيك توك:\n${p.name} في 5 ثواني وتطمن ✅\nخصم ${disc}% والكمية محدودة`;document.getElementById('aiOut').innerHTML=`<div class="ai-msg">${currentAI}</div><div><span class="chip">وداعاً للألم</span><span class="chip">سكرك في جوالك</span><span class="chip">5 ثواني وتطمن</span><span class="chip">#${p.cat}</span><span class="chip">#عرض_اليوم</span><span class="chip">#توصيل_سريع</span></div><p style="margin-top:10px">💡 نصيحة: انشر الساعة 8 المساء، جمهورك أكثر تفاعلاً</p>`;document.getElementById('useBtn').style.display='block';}
 function renderShare(){let p=products[document.getElementById('shareProd')?.value||0];if(!p)return;if(!p.short){shortLand(p).then(()=>{if(document.getElementById('shareProd').value==String(products.indexOf(p)))renderShare();});}document.getElementById('shareBox').innerHTML=`<img src="${imgOf(p)}"><h3 style="margin:10px 0">${p.name}</h3><p style="color:#DC2626"><del>${p.old}</del> <b style="font-size:24px">${p.price} ريال</b> - خصم ${Math.round((1-p.price/p.old)*100)}%</p><p style="margin:8px 0">${p.desc}</p><p style="font-size:13px;color:#555">${p.feat}</p><p style="background:#FEF3C7;display:inline-block;padding:6px 12px;border-radius:20px;font-weight:bold;margin:8px 0">almusaweq.app/${p.code.toLowerCase()}</p><p>📱 اطلب واتساب الآن - كريتيف ميديا</p>`;}
 function renderLanding(){let p=products[document.getElementById('landProd')?.value||0];if(!p)return;document.getElementById('landBox').innerHTML=`<div class="land" style="margin-top:12px"><img src="${imgOf(p)}"><h2 style="margin:10px 0">${p.name}</h2><p>⭐⭐⭐⭐⭐ 4.9 - 214 تقييم</p><p style="margin:10px 0"><del>${p.old}</del> <b style="font-size:26px;color:#DC2626">${p.price} ريال</b></p><p>${p.desc}</p><p style="margin:10px 0"><b>المميزات:</b><br>${p.feat}</p><p>✅ توصيل سريع لكل المحافظات<br>✅ ضمان سنة كاملة<br>✅ الدفع عند الاستلام</p><button class="btn btn-green">🟢 اطلب الآن واتساب</button><button class="btn" style="background:#111;color:#fff">📞 اتصل بنا</button></div>`;let lu=document.getElementById('landUrlBox');if(lu&&p){lu.innerText=landLink(p);shortLand(p).then(u=>{lu.innerText=u;renderLanding();});}}
